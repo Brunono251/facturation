@@ -153,9 +153,9 @@
         <p class="text-sm font-semibold text-amber-800">Facture enregistrée — PDF non généré</p>
         <p class="text-xs text-amber-700 mt-1">La génération PDF a échoué (vérifiez votre connexion). Téléchargez le PDF depuis « Mes factures ».</p>
       </div>
-      <a id="btn-open-email" href="#" class="block w-full text-center bg-white border-2 border-black text-black rounded-md py-3 text-sm font-semibold hover:bg-gray-50 transition-colors">
+      <button id="btn-open-email" onclick="openSuccessEmail()" class="block w-full text-center bg-white border-2 border-black text-black rounded-md py-3 text-sm font-semibold hover:bg-gray-50 transition-colors">
         Ouvrir mon email →
-      </a>
+      </button>
       <button onclick="resetCreateForm()" class="w-full text-sm text-gray-400 hover:text-gray-600 py-2 transition-colors">
         Créer une autre facture
       </button>
@@ -397,9 +397,44 @@ function buildPdfHtml(inv, profile) {
 }
 
 // ══════════════════════════════════════════════════════
+// openMailto(url) — ouvre le client email de façon fiable
+// Crée un <a> temporaire et le clique dans le contexte du geste utilisateur.
+// Plus fiable que window.location.href sur les navigateurs modernes.
+// ══════════════════════════════════════════════════════
+function openMailto(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// Ouvre l'email initial (envoi de facture) depuis la liste
+function openEmailSend(id) {
+  const inv = getInvoices().find(i => i.id === id);
+  const profile = getProfile();
+  if (!inv || !profile) return;
+  openMailto(buildMailtoUrl(inv, profile, 'send'));
+}
+
+// Ouvre l'email de relance depuis la liste
+function openReminder(id) {
+  const inv = getInvoices().find(i => i.id === id);
+  const profile = getProfile();
+  if (!inv || !profile) return;
+  openMailto(buildMailtoUrl(inv, profile, 'remind'));
+}
+
+// Ouvre l'email depuis l'écran de succès (utilise l'URL déjà calculée)
+let _successMailtoUrl = '';
+function openSuccessEmail() {
+  if (_successMailtoUrl) openMailto(_successMailtoUrl);
+}
+
+// ══════════════════════════════════════════════════════
 // buildMailtoUrl(invoice, profile, mode) — 'send' | 'remind'
 // Body kept under 500 characters.
-// Uses window.location.href (not window.open) — safe on Safari.
 // ══════════════════════════════════════════════════════
 function buildMailtoUrl(inv, profile, mode) {
   let subject, body;
@@ -627,8 +662,7 @@ document.getElementById('form-create').addEventListener('submit', async function
   }
 
   // Show success state with mailto button (PDF success or failure)
-  const mailtoUrl = buildMailtoUrl(invoice, profile, 'send');
-  document.getElementById('btn-open-email').href = mailtoUrl;
+  _successMailtoUrl = buildMailtoUrl(invoice, profile, 'send');
   document.getElementById('create-success-pdf-ok').classList.toggle('hidden', !pdfOk);
   document.getElementById('create-success-pdf-fail').classList.toggle('hidden', pdfOk);
   hide('form-create');
@@ -699,6 +733,10 @@ function renderInvoiceList() {
           Télécharger PDF
         </button>
         ${!isPaid ? `
+        <button onclick="openEmailSend('${inv.id}')"
+          class="text-xs border border-gray-200 rounded-md px-3 py-1.5 hover:bg-gray-50 transition-colors">
+          Envoyer →
+        </button>
         <button onclick="openReminder('${inv.id}')"
           class="text-xs border border-gray-200 rounded-md px-3 py-1.5 hover:bg-gray-50 transition-colors">
           Relancer →
