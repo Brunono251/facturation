@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.3.0] - 2026-04-12
+
+### Changed
+
+- "Envoyer →", "Relancer →", and "Préparer l'email →" buttons now open an in-app modal instead of launching the system mail client. Chrome blocks `mailto:` links when no email client is configured, making the old buttons silently do nothing. The modal shows Destinataire, Objet, and Message with a "Copier" button for each field.
+- `buildMailtoUrl` replaced by `buildEmailParts` which returns `{to, subject, body}` directly. No more URL encoding or mailto scheme.
+- Removed duplicate `openReminder` function (the dead `window.location.href` version that was never called).
+
 ## [0.0.2.0] - 2026-04-12
 
 ### Fixed
