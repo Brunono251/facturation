@@ -154,7 +154,7 @@
         <p class="text-xs text-amber-700 mt-1">La génération PDF a échoué (vérifiez votre connexion). Téléchargez le PDF depuis « Mes factures ».</p>
       </div>
       <button id="btn-open-email" onclick="openSuccessEmail()" class="block w-full text-center bg-white border-2 border-black text-black rounded-md py-3 text-sm font-semibold hover:bg-gray-50 transition-colors">
-        Ouvrir mon email →
+        Préparer l'email →
       </button>
       <button onclick="resetCreateForm()" class="w-full text-sm text-gray-400 hover:text-gray-600 py-2 transition-colors">
         Créer une autre facture
@@ -191,6 +191,44 @@
       <button onclick="closeModal()" class="flex-1 border border-gray-200 rounded-md py-2 text-sm hover:bg-gray-50 transition-colors">Annuler</button>
       <button id="modal-paid-confirm" class="flex-1 bg-black text-white rounded-md py-2 text-sm font-semibold hover:bg-gray-800 transition-colors">Confirmer</button>
     </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL — Email (envoi / relance)
+═══════════════════════════════════════════════ -->
+<div id="modal-email" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-4">
+  <div class="bg-white rounded-xl p-6 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="modal-email-title" class="font-bold text-base"></h2>
+      <button onclick="closeEmailModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+    </div>
+
+    <div class="mb-3">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Destinataire</span>
+        <button onclick="copyEmailField('modal-email-to', this)" class="text-xs text-gray-400 hover:text-black transition-colors">Copier</button>
+      </div>
+      <div id="modal-email-to" class="text-sm bg-gray-50 rounded-md px-3 py-2 border border-gray-100 break-all"></div>
+    </div>
+
+    <div class="mb-3">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Objet</span>
+        <button onclick="copyEmailField('modal-email-subject', this)" class="text-xs text-gray-400 hover:text-black transition-colors">Copier</button>
+      </div>
+      <div id="modal-email-subject" class="text-sm bg-gray-50 rounded-md px-3 py-2 border border-gray-100"></div>
+    </div>
+
+    <div class="mb-5">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Message</span>
+        <button onclick="copyEmailField('modal-email-body', this)" class="text-xs text-gray-400 hover:text-black transition-colors">Copier</button>
+      </div>
+      <div id="modal-email-body" class="text-sm bg-gray-50 rounded-md px-3 py-2 border border-gray-100 whitespace-pre-wrap"></div>
+    </div>
+
+    <button onclick="closeEmailModal()" class="w-full border border-gray-200 rounded-md py-2 text-sm hover:bg-gray-50 transition-colors">Fermer</button>
   </div>
 </div>
 
@@ -397,51 +435,15 @@ function buildPdfHtml(inv, profile) {
 }
 
 // ══════════════════════════════════════════════════════
-// openMailto(url) — ouvre le client email de façon fiable
-// Crée un <a> temporaire et le clique dans le contexte du geste utilisateur.
-// Plus fiable que window.location.href sur les navigateurs modernes.
+// buildEmailParts(invoice, profile, mode) — 'send' | 'remind'
+// Retourne { to, subject, body } pour affichage dans la modale.
 // ══════════════════════════════════════════════════════
-function openMailto(url) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
-
-// Ouvre l'email initial (envoi de facture) depuis la liste
-function openEmailSend(id) {
-  const inv = getInvoices().find(i => i.id === id);
-  const profile = getProfile();
-  if (!inv || !profile) return;
-  openMailto(buildMailtoUrl(inv, profile, 'send'));
-}
-
-// Ouvre l'email de relance depuis la liste
-function openReminder(id) {
-  const inv = getInvoices().find(i => i.id === id);
-  const profile = getProfile();
-  if (!inv || !profile) return;
-  openMailto(buildMailtoUrl(inv, profile, 'remind'));
-}
-
-// Ouvre l'email depuis l'écran de succès (utilise l'URL déjà calculée)
-let _successMailtoUrl = '';
-function openSuccessEmail() {
-  if (_successMailtoUrl) openMailto(_successMailtoUrl);
-}
-
-// ══════════════════════════════════════════════════════
-// buildMailtoUrl(invoice, profile, mode) — 'send' | 'remind'
-// Body kept under 500 characters.
-// ══════════════════════════════════════════════════════
-function buildMailtoUrl(inv, profile, mode) {
-  let subject, body;
+function buildEmailParts(inv, profile, mode) {
   const ttc = `${fmtAmt(inv.amount_ttc)} €`;
   const num = inv.invoice_number;
   const due = fmtDate(inv.due_date);
   const name = profile.name;
+  let subject, body;
 
   if (mode === 'send') {
     subject = `Facture ${num} — ${ttc} TTC`;
@@ -452,9 +454,54 @@ function buildMailtoUrl(inv, profile, mode) {
     body = `Bonjour,\n\nJe me permets de vous relancer concernant la facture ${num} du ${emitted} d'un montant de ${ttc} TTC, dont l'échéance était le ${due}.\n\nMerci de confirmer la date de paiement.\n\nCordialement,\n${name}`;
   }
 
-  if (body.length > 480) body = body.substring(0, 477) + '...';
+  return { to: inv.client_email, subject, body };
+}
 
-  return `mailto:${inv.client_email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+// ══════════════════════════════════════════════════════
+// MODAL EMAIL — affiche destinataire, objet, message avec boutons Copier
+// ══════════════════════════════════════════════════════
+function openEmailModal(title, parts) {
+  document.getElementById('modal-email-title').textContent = title;
+  document.getElementById('modal-email-to').textContent = parts.to;
+  document.getElementById('modal-email-subject').textContent = parts.subject;
+  document.getElementById('modal-email-body').textContent = parts.body;
+  show('modal-email');
+}
+
+function closeEmailModal() {
+  hide('modal-email');
+}
+
+function copyEmailField(elId, btn) {
+  const text = document.getElementById(elId).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const prev = btn.textContent;
+    btn.textContent = 'Copié !';
+    btn.classList.add('text-green-600');
+    setTimeout(() => { btn.textContent = prev; btn.classList.remove('text-green-600'); }, 1500);
+  });
+}
+
+// Ouvre la modale email d'envoi initial depuis la liste
+function openEmailSend(id) {
+  const inv = getInvoices().find(i => i.id === id);
+  const profile = getProfile();
+  if (!inv || !profile) return;
+  openEmailModal('Envoyer la facture', buildEmailParts(inv, profile, 'send'));
+}
+
+// Ouvre la modale email de relance depuis la liste
+function openReminder(id) {
+  const inv = getInvoices().find(i => i.id === id);
+  const profile = getProfile();
+  if (!inv || !profile) return;
+  openEmailModal('Relancer le client', buildEmailParts(inv, profile, 'remind'));
+}
+
+// Ouvre la modale depuis l'écran de succès (champs déjà calculés)
+let _successEmailParts = null;
+function openSuccessEmail() {
+  if (_successEmailParts) openEmailModal('Envoyer la facture', _successEmailParts);
 }
 
 // ══════════════════════════════════════════════════════
@@ -662,7 +709,7 @@ document.getElementById('form-create').addEventListener('submit', async function
   }
 
   // Show success state with mailto button (PDF success or failure)
-  _successMailtoUrl = buildMailtoUrl(invoice, profile, 'send');
+  _successEmailParts = buildEmailParts(invoice, profile, 'send');
   document.getElementById('create-success-pdf-ok').classList.toggle('hidden', !pdfOk);
   document.getElementById('create-success-pdf-fail').classList.toggle('hidden', pdfOk);
   hide('form-create');
@@ -768,14 +815,6 @@ async function redownloadPDF(id) {
   }
 }
 
-function openReminder(id) {
-  const invoices = getInvoices();
-  const inv = invoices.find(i => i.id === id);
-  const profile = getProfile();
-  if (!inv || !profile) return;
-  window.location.href = buildMailtoUrl(inv, profile, 'remind');
-}
-
 // ── MODAL CONFIRM PAID ──
 let _pendingPaidId = null;
 
@@ -806,9 +845,12 @@ document.getElementById('modal-paid-confirm').addEventListener('click', function
   renderInvoiceList();
 });
 
-// Close modal on backdrop click
+// Close modals on backdrop click
 document.getElementById('modal-paid').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
+});
+document.getElementById('modal-email').addEventListener('click', function(e) {
+  if (e.target === this) closeEmailModal();
 });
 
 // Annuler paiement (no confirm modal — less risky action)
