@@ -5,7 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Facturation</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    @media print {
+      body > *:not(#print-area) { display: none !important; }
+      #print-area {
+        display: block !important;
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        z-index: auto !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
 </head>
 <body class="bg-gray-50 min-h-screen text-gray-900">
 
@@ -182,7 +197,7 @@
 <!-- ═══════════════════════════════════════════════
      PDF TEMPLATE — styles inline uniquement, hors écran
 ═══════════════════════════════════════════════ -->
-<div id="pdf-template" style="position:fixed;left:-9999px;top:0;z-index:-1;display:none;"></div>
+<div id="print-area" style="display:none;"></div>
 
 <script>
 // ══════════════════════════════════════════════════════
@@ -270,28 +285,31 @@ function statusChip(inv) {
 }
 
 // ══════════════════════════════════════════════════════
-// generatePDF(invoice, profile) — async
-// Uses html2pdf.js. Template uses inline CSS only (no Tailwind).
-// Rendered in a hidden off-screen div; removed after generation.
+// generatePDF(invoice, profile)
+// Uses window.print() with @media print CSS.
+// Sets document.title so "Save as PDF" defaults to the right filename.
 // ══════════════════════════════════════════════════════
-async function generatePDF(invoice, profile) {
-  const tpl = document.getElementById('pdf-template');
-  tpl.innerHTML = buildPdfHtml(invoice, profile);
-  tpl.style.display = 'block';
+function generatePDF(invoice, profile) {
+  return new Promise((resolve) => {
+    const area = document.getElementById('print-area');
+    area.innerHTML = buildPdfHtml(invoice, profile);
+    area.style.display = 'block';
 
-  await html2pdf()
-    .from(tpl)
-    .set({
-      margin: [8, 10, 8, 10],
-      filename: `Facture-${invoice.invoice_number}.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    })
-    .save();
+    const prevTitle = document.title;
+    document.title = `Facture-${invoice.invoice_number}`;
 
-  tpl.style.display = 'none';
-  tpl.innerHTML = '';
+    function cleanup() {
+      area.style.display = 'none';
+      area.innerHTML = '';
+      document.title = prevTitle;
+      resolve();
+    }
+
+    window.onafterprint = cleanup;
+    window.print();
+    // Fallback: some browsers don't fire onafterprint reliably
+    setTimeout(() => { window.onafterprint = null; cleanup(); }, 2000);
+  });
 }
 
 function buildPdfHtml(inv, profile) {
