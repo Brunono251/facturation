@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.2.0] - 2026-04-12
+
+### Fixed
+
+- Email buttons now work reliably — replaced `window.location.href = 'mailto:...'` (blocked in modern browsers when called outside a user gesture) with a programmatic `<a>` click via `openMailto()`. Both "Ouvrir mon email" (success screen) and "Relancer" (invoice list) now open the user's mail client as expected.
+- "Ouvrir mon email" button on the success screen changed from `<a href="#">` (which scrolled to the top of the page on click) to `<button onclick="openSuccessEmail()">` — no more page jump before the profile was set.
+- Added "Envoyer →" button directly in the invoice list for pending invoices, so sending an initial invoice email no longer requires going through the success screen.
+- Reminder button (`openReminder`) now uses the same `openMailto()` helper instead of the previous `window.location.href` approach.
+
 ## [0.0.1.0] - 2026-04-12
 
 ### Fixed
