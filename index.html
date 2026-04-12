@@ -228,6 +228,7 @@
       <div id="modal-email-body" class="text-sm bg-gray-50 rounded-md px-3 py-2 border border-gray-100 whitespace-pre-wrap"></div>
     </div>
 
+    <button onclick="openGmail()" class="w-full bg-black text-white rounded-md py-2.5 text-sm font-semibold hover:bg-gray-800 transition-colors mb-2">Ouvrir Gmail →</button>
     <button onclick="closeEmailModal()" class="w-full border border-gray-200 rounded-md py-2 text-sm hover:bg-gray-50 transition-colors">Fermer</button>
   </div>
 </div>
@@ -470,6 +471,14 @@ function openEmailModal(title, parts) {
 
 function closeEmailModal() {
   hide('modal-email');
+}
+
+function openGmail() {
+  const to      = document.getElementById('modal-email-to').textContent;
+  const subject = document.getElementById('modal-email-subject').textContent;
+  const body    = document.getElementById('modal-email-body').textContent;
+  const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(url, '_blank');
 }
 
 function copyEmailField(elId, btn) {
