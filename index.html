@@ -18,7 +18,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      @page { size: A4 portrait; margin: 0; }
+      @page { size: A4 portrait; margin: 10mm; }
     }
   </style>
 </head>
@@ -289,26 +289,43 @@ function statusChip(inv) {
 // Uses window.print() with @media print CSS.
 // Sets document.title so "Save as PDF" defaults to the right filename.
 // ══════════════════════════════════════════════════════
+let _printInProgress = false;
+
 function generatePDF(invoice, profile) {
+  if (_printInProgress) return Promise.resolve();
+  _printInProgress = true;
+
   return new Promise((resolve) => {
     const area = document.getElementById('print-area');
-    area.innerHTML = buildPdfHtml(invoice, profile);
-    area.style.display = 'block';
-
     const prevTitle = document.title;
-    document.title = `Facture-${invoice.invoice_number}`;
+    let done = false;
+    let fallbackTimer;
 
     function cleanup() {
+      if (done) return;
+      done = true;
+      clearTimeout(fallbackTimer);
       area.style.display = 'none';
       area.innerHTML = '';
       document.title = prevTitle;
+      _printInProgress = false;
       resolve();
     }
 
-    window.onafterprint = cleanup;
-    window.print();
-    // Fallback: some browsers don't fire onafterprint reliably
-    setTimeout(() => { window.onafterprint = null; cleanup(); }, 2000);
+    try {
+      area.innerHTML = buildPdfHtml(invoice, profile);
+      area.style.display = 'block';
+      document.title = `Facture-${invoice.invoice_number}`;
+      // addEventListener with {once:true} is scoped and self-removing,
+      // unlike window.onafterprint which is a global that clobbers concurrent calls.
+      window.addEventListener('afterprint', cleanup, { once: true });
+      // Fallback for browsers (iOS Safari) that don't fire afterprint
+      fallbackTimer = setTimeout(cleanup, 15000);
+      window.print();
+    } catch (err) {
+      cleanup();
+      throw err;
+    }
   });
 }
 
