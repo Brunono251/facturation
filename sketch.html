@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facturation — Wireframe</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #111; padding: 24px; }
+  .page { max-width: 520px; margin: 0 auto; }
+
+  /* Header */
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+  .logo { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+  .logo span { color: #888; font-weight: 400; }
+
+  /* Screen label */
+  .screen-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #aaa; margin-bottom: 8px; }
+
+  /* Card */
+  .card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+  .card-title { font-size: 14px; font-weight: 600; margin-bottom: 20px; }
+
+  /* Form */
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; color: #555; margin-bottom: 5px; }
+  .field .input-mock {
+    width: 100%; height: 38px; border: 1px solid #d0d0d0; border-radius: 5px;
+    background: #fafafa; display: flex; align-items: center; padding: 0 12px;
+    font-size: 13px; color: #333;
+  }
+  .field .input-mock.placeholder { color: #bbb; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Big CTA */
+  .cta {
+    width: 100%; padding: 14px; background: #111; color: #fff;
+    border: none; border-radius: 6px; font-size: 15px; font-weight: 600;
+    text-align: center; cursor: pointer; margin-top: 4px;
+  }
+  .cta-note { font-size: 11px; color: #aaa; text-align: center; margin-top: 8px; }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid #e8e8e8; margin: 28px 0; }
+
+  /* Invoice list */
+  .invoice-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid #f0f0f0;
+  }
+  .invoice-row:last-child { border-bottom: none; }
+  .inv-left .client { font-size: 14px; font-weight: 500; }
+  .inv-left .mission { font-size: 12px; color: #888; margin-top: 2px; }
+  .inv-right { text-align: right; }
+  .inv-right .amount { font-size: 14px; font-weight: 600; }
+  .inv-right .date { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+  /* Status chips */
+  .chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .chip.paid { background: #e8f5e9; color: #2e7d32; }
+  .chip.pending { background: #fff8e1; color: #f57f17; }
+  .chip.late { background: #fce4ec; color: #c62828; }
+
+  /* Auto-reminder note */
+  .reminder-note {
+    background: #f0f4ff; border: 1px dashed #b0bff0; border-radius: 6px;
+    padding: 10px 14px; font-size: 12px; color: #3a4a8a; margin-top: 16px;
+  }
+  .reminder-note strong { font-weight: 600; }
+
+  /* Sketch aesthetic */
+  .sketch-note {
+    font-size: 11px; color: #bbb; text-align: center; margin-top: 32px;
+    border-top: 1px solid #eee; padding-top: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="logo">factur<span>io</span></div>
+    <div style="font-size:12px;color:#888;">Bonjour, Thomas</div>
+  </div>
+
+  <!-- SCREEN 1: Nouvelle facture -->
+  <div class="screen-label">Écran 1 — Créer une facture</div>
+  <div class="card">
+    <div class="card-title">Nouvelle facture</div>
+
+    <div class="field">
+      <label>Client</label>
+      <div class="input-mock">Agence Dupont</div>
+    </div>
+
+    <div class="field">
+      <label>Description de la mission</label>
+      <div class="input-mock">Développement site e-commerce — mars 2026</div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Montant (€)</label>
+        <div class="input-mock">2 400</div>
+      </div>
+      <div class="field">
+        <label>Échéance</label>
+        <div class="input-mock">30 jours</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Email du client</label>
+      <div class="input-mock">contact@agence-dupont.fr</div>
+    </div>
+
+    <div class="cta">Envoyer la facture →</div>
+    <div class="cta-note">PDF généré automatiquement · Relances J+7 et J+14 activées</div>
+  </div>
+
+  <!-- SCREEN 2: Dashboard -->
+  <div class="screen-label">Écran 2 — Mes factures</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div class="card-title" style="margin-bottom:0;">Factures en cours</div>
+      <div style="font-size:12px;color:#555;font-weight:600;">3 450 € attendus</div>
+    </div>
+
+    <div class="invoice-row">
+      <div class="inv-left">
+        <div class="client">Agence Dupont</div>
+        <div class="mission">Site e-commerce</div>
+      </div>
+      <div class="inv-right">
+        <div class="amount">2 400 €</div>
+        <div style="margin-top:4px;"><span class="chip late">En retard</span></div>
+      </div>
+    </div>
+
+    <div class="invoice-row">
+      <div class="inv-left">
+        <div class="client">StartupXYZ</div>
+        <div class="mission">Audit UX — février</div>
+      </div>
+      <div class="inv-right">
+        <div class="amount">800 €</div>
+        <div style="margin-top:4px;"><span class="chip pending">En attente</span></div>
+      </div>
+    </div>
+
+    <div class="invoice-row">
+      <div class="inv-left">
+        <div class="client">Cabinet Martin</div>
+        <div class="mission">Développement API</div>
+      </div>
+      <div class="inv-right">
+        <div class="amount">1 200 €</div>
+        <div style="margin-top:4px;"><span class="chip paid">Payé ✓</span></div>
+      </div>
+    </div>
+
+    <div class="reminder-note">
+      <strong>Relance automatique envoyée</strong> à Agence Dupont hier (J+14).
+      Si pas de réponse dans 48h, tu recevras un email de suivi.
+    </div>
+  </div>
+
+  <div class="sketch-note">Wireframe grossier — /office-hours · facturation · 2026-04-11</div>
+
+</div>
+</body>
+</html>
