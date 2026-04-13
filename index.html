@@ -228,7 +228,14 @@
       <div id="modal-email-body" class="text-sm bg-gray-50 rounded-md px-3 py-2 border border-gray-100 whitespace-pre-wrap"></div>
     </div>
 
-    <button onclick="openGmail()" class="w-full bg-black text-white rounded-md py-2.5 text-sm font-semibold hover:bg-gray-800 transition-colors mb-2">Ouvrir Gmail →</button>
+    <div class="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-md px-3 py-2.5 mb-3 text-sm text-amber-800">
+      ⚠️ Pensez à joindre le PDF de la facture manuellement avant d'envoyer.
+    </div>
+    <div class="flex gap-2 mb-2">
+      <button onclick="openMailClient('gmail')" class="flex-1 bg-black text-white rounded-md py-2.5 text-sm font-semibold hover:bg-gray-800 transition-colors">Gmail →</button>
+      <button onclick="openMailClient('outlook')" class="flex-1 bg-black text-white rounded-md py-2.5 text-sm font-semibold hover:bg-gray-800 transition-colors">Outlook →</button>
+      <button onclick="openMailClient('yahoo')" class="flex-1 bg-black text-white rounded-md py-2.5 text-sm font-semibold hover:bg-gray-800 transition-colors">Yahoo →</button>
+    </div>
     <button onclick="closeEmailModal()" class="w-full border border-gray-200 rounded-md py-2 text-sm hover:bg-gray-50 transition-colors">Fermer</button>
   </div>
 </div>
@@ -473,12 +480,16 @@ function closeEmailModal() {
   hide('modal-email');
 }
 
-function openGmail() {
-  const to      = document.getElementById('modal-email-to').textContent;
-  const subject = document.getElementById('modal-email-subject').textContent;
-  const body    = document.getElementById('modal-email-body').textContent;
-  const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  window.open(url, '_blank');
+function openMailClient(client) {
+  const to      = encodeURIComponent(document.getElementById('modal-email-to').textContent);
+  const subject = encodeURIComponent(document.getElementById('modal-email-subject').textContent);
+  const body    = encodeURIComponent(document.getElementById('modal-email-body').textContent);
+  const urls = {
+    gmail:   `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${subject}&body=${body}`,
+    outlook: `https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${subject}&body=${body}`,
+    yahoo:   `https://compose.mail.yahoo.com/?to=${to}&subject=${subject}&body=${body}`,
+  };
+  window.open(urls[client], '_blank');
 }
 
 function copyEmailField(elId, btn) {
