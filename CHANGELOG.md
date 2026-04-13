@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.4.0] - 2026-04-13
+
+### Changed
+
+- Email modal now offers three side-by-side buttons — Gmail, Outlook, and Yahoo Mail — each opening the matching compose window with recipient, subject, and body pre-filled. The single "Ouvrir Gmail" button is replaced.
+- Added an amber warning banner in the email modal reminding the user to attach the invoice PDF manually before sending.
+
 ## [0.0.3.0] - 2026-04-12
 
 ### Changed
